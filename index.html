@@ -184,15 +184,17 @@
 <body>
 <script>
 (function(){
-  var P='Kaseya@SfDc123!', K='kaseya-dash-auth';
-  if(sessionStorage.getItem(K)!==P){
-    var v=prompt('Enter password to access this dashboard:');
-    if(v!==P){
-      document.documentElement.innerHTML='<html><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f4f6f9"><div style="text-align:center;color:#475569"><div style="font-size:48px;margin-bottom:16px">&#128274;</div><div style="font-size:18px;font-weight:600;color:#0f172a;margin-bottom:8px">Access Denied</div><div style="font-size:13px">Incorrect password. Please contact the dashboard owner.</div></div></body></html>';
-      return;
-    }
-    sessionStorage.setItem(K,P);
-  }
+  var H='1c4a277dfa7237e429337a53cd86427bc0ddfe56f41820c1cc71efa896e0393d', K='kaseya-dash-auth';
+  var DENIED='<html><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f4f6f9"><div style="text-align:center;color:#475569"><div style="font-size:48px;margin-bottom:16px">&#128274;</div><div style="font-size:18px;font-weight:600;color:#0f172a;margin-bottom:8px">Access Denied</div><div style="font-size:13px">Incorrect password. Please contact the dashboard owner.</div></div></body></html>';
+  if(sessionStorage.getItem(K)===H) return;
+  document.body.style.visibility='hidden';
+  var v=prompt('Enter password to access this dashboard:');
+  if(!v){document.documentElement.innerHTML=DENIED;return;}
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(buf){
+    var hash=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');
+    if(hash===H){sessionStorage.setItem(K,H);document.body.style.visibility='';}
+    else{document.documentElement.innerHTML=DENIED;}
+  });
 })();
 </script>
 
